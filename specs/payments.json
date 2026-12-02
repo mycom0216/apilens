@@ -1,0 +1,94 @@
+{
+  "openapi": "3.0.3",
+  "info": {"title": "결제 서비스 API (가상)", "version": "1.0.0"},
+  "paths": {
+    "/payments": {
+      "post": {
+        "summary": "결제 승인",
+        "description": "주문에 대한 결제를 승인한다. PG 호출 타임아웃은 3초이며 초과하면 승인 실패로 처리한다.",
+        "parameters": [
+          {"name": "Idempotency-Key", "in": "header", "required": true, "schema": {"type": "string"}, "description": "결제 중복 승인을 막는 멱등성 키. 필수 헤더다."}
+        ],
+        "requestBody": {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/PaymentRequest"}}}},
+        "responses": {
+          "200": {"description": "결제가 승인되었다."},
+          "402": {"description": "카드 승인이 거절되면 CARD_DECLINED를 반환한다."},
+          "409": {"description": "같은 주문에 이미 승인된 결제가 있으면 DUPLICATE_PAYMENT를 반환한다."},
+          "422": {"description": "결제 금액이 주문 금액과 다르면 AMOUNT_MISMATCH를 반환한다."}
+        }
+      }
+    },
+    "/payments/{paymentId}": {
+      "get": {
+        "summary": "결제 조회",
+        "description": "결제 번호로 결제 상태와 승인 시각을 조회한다.",
+        "parameters": [
+          {"name": "paymentId", "in": "path", "required": true, "schema": {"type": "string"}, "description": "결제 번호."}
+        ],
+        "responses": {"200": {"description": "결제 상세를 반환한다."}}
+      }
+    },
+    "/payments/{paymentId}/refund": {
+      "post": {
+        "summary": "결제 환불",
+        "description": "승인된 결제를 환불한다. 부분 환불을 지원하며 승인일로부터 30일 이내에만 가능하다.",
+        "parameters": [
+          {"name": "paymentId", "in": "path", "required": true, "schema": {"type": "string"}, "description": "환불할 결제 번호."}
+        ],
+        "requestBody": {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/RefundRequest"}}}},
+        "responses": {
+          "200": {"description": "환불이 접수되었다."},
+          "410": {"description": "환불 가능 기간이 지나면 REFUND_WINDOW_EXPIRED를 반환한다."}
+        }
+      }
+    },
+    "/webhooks/payment-events": {
+      "post": {
+        "summary": "결제 이벤트 웹훅",
+        "description": "결제 상태가 바뀌면 가맹점 서버로 이벤트를 전송한다. 가맹점은 X-Signature 헤더를 HMAC-SHA256으로 검증해야 한다. 전송에 실패하면 지수 백오프로 최대 5회 재시도한다.",
+        "parameters": [
+          {"name": "X-Signature", "in": "header", "required": true, "schema": {"type": "string"}, "description": "본문의 HMAC-SHA256 서명 값."}
+        ],
+        "responses": {"200": {"description": "가맹점이 200을 응답하면 수신 완료로 본다."}}
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "PaymentRequest": {
+        "type": "object",
+        "description": "결제 승인 요청 본문.",
+        "required": ["orderId", "amount", "method"],
+        "properties": {
+          "orderId": {"type": "string", "description": "결제할 주문 번호."},
+          "amount": {"type": "integer", "description": "결제 금액(원). 주문 총액과 같아야 한다."},
+          "method": {"type": "string", "enum": ["CARD", "BANK_TRANSFER", "POINT"], "description": "결제 수단. 카드, 계좌이체, 포인트 중 하나."}
+        }
+      },
+      "RefundRequest": {
+        "type": "object",
+        "description": "환불 요청 본문.",
+        "required": ["amount"],
+        "properties": {
+          "amount": {"type": "integer", "description": "환불 금액(원). 결제 금액 이하."},
+          "reason": {"type": "string", "description": "선택 입력. 환불 사유."}
+        }
+      },
+      "Payment": {
+        "type": "object",
+        "description": "결제 응답 객체.",
+        "required": ["paymentId", "status"],
+        "properties": {
+          "paymentId": {"type": "string", "description": "결제 번호."},
+          "status": {"type": "string", "enum": ["APPROVED", "DECLINED", "REFUNDED", "PARTIALLY_REFUNDED"], "description": "결제 상태."}
+        }
+      }
+    }
+  },
+  "x-errors": [
+    {"code": "CARD_DECLINED", "http": 402, "description": "카드사가 승인을 거절했다. 한도 초과나 정지 카드가 원인일 수 있다."},
+    {"code": "DUPLICATE_PAYMENT", "http": 409, "description": "같은 주문에 이미 승인된 결제가 있다."},
+    {"code": "REFUND_WINDOW_EXPIRED", "http": 410, "description": "승인일로부터 30일이 지나 환불할 수 없다."},
+    {"code": "AMOUNT_MISMATCH", "http": 422, "description": "요청 금액이 주문 총액과 일치하지 않는다."}
+  ]
+}

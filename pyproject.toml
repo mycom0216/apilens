@@ -1,0 +1,12 @@
+[project]
+name = "apilens"
+version = "0.1.0"
+description = "ApiLens - OpenAPI 명세 질의 RAG (근거 인용 + 기권)"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+apilens = "apilens.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

@@ -1,0 +1,19 @@
+[
+  {"question": "주문을 취소할 수 있는 조건은?", "expect": ["orders.json:POST /orders/{orderId}/cancel"]},
+  {"question": "주문 목록에서 한 페이지에 최대 몇 개까지 조회되나요?", "expect": ["orders.json:GET /orders"]},
+  {"question": "재고가 부족하면 어떤 에러코드가 오나요?", "expect": ["orders.json:error OUT_OF_STOCK", "orders.json:POST /orders"]},
+  {"question": "결제 승인 시 필수 헤더는 무엇인가요?", "expect": ["payments.json:POST /payments"]},
+  {"question": "카드가 거절되면 어떤 응답이 오나요?", "expect": ["payments.json:error CARD_DECLINED", "payments.json:POST /payments"]},
+  {"question": "환불은 승인 후 며칠 안에 가능한가요?", "expect": ["payments.json:POST /payments/{paymentId}/refund", "payments.json:error REFUND_WINDOW_EXPIRED"]},
+  {"question": "웹훅 서명은 어떤 알고리즘으로 검증하나요?", "expect": ["payments.json:POST /webhooks/payment-events"]},
+  {"question": "웹훅 전송이 실패하면 몇 번 재시도하나요?", "expect": ["payments.json:POST /webhooks/payment-events"]},
+  {"question": "주문 생성 요청 본문에 어떤 필드가 필요한가요?", "expect": ["orders.json:schema OrderCreate", "orders.json:POST /orders"]},
+  {"question": "결제 수단 종류는 무엇이 있나요?", "expect": ["payments.json:schema PaymentRequest"]},
+  {"question": "존재하지 않는 주문을 조회하면 어떻게 되나요?", "expect": ["orders.json:GET /orders/{orderId}", "orders.json:error ORDER_NOT_FOUND"]},
+  {"question": "부분 환불이 가능한가요?", "expect": ["payments.json:POST /payments/{paymentId}/refund"]},
+  {"question": "결제 금액이 주문 금액과 다르면 어떤 에러가 나나요?", "expect": ["payments.json:error AMOUNT_MISMATCH", "payments.json:POST /payments"]},
+  {"question": "쿠폰 발급 API는 어떻게 호출하나요?", "expect": []},
+  {"question": "회원 가입 엔드포인트가 있나요?", "expect": []},
+  {"question": "GraphQL 쿼리를 지원하나요?", "expect": []},
+  {"question": "점심 메뉴 추천해줘", "expect": []}
+]
