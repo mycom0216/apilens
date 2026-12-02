@@ -17,7 +17,7 @@ python -m unittest discover -s tests
 specs/           가상 OpenAPI 명세 2개 (orders.json, payments.json)
 src/apilens/     chunker · bm25 · rag · evaluate · cli · server
 eval/golden.json 골든셋 (답변 13 + 기권 4)
-docs/            요구사항 분석서·명세서, 개발일정표, 포트폴리오, 순서도
+docs/            요구사항 분석서·명세서, 데이터 정의서, 개발일정표, 포트폴리오, 순서도
 ```
 
 ## 동작
