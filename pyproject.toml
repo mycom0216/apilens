@@ -8,5 +8,14 @@ dependencies = []
 [project.scripts]
 apilens = "apilens.cli:main"
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[tool.setuptools]
+packages = ["apilens", "apilens._specs", "apilens._eval"]
+
+[tool.setuptools.package-dir]
+"apilens" = "src/apilens"
+"apilens._specs" = "specs"
+"apilens._eval" = "eval"
+
+[tool.setuptools.package-data]
+"apilens._specs" = ["*.json"]
+"apilens._eval" = ["*.json"]

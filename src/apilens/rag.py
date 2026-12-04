@@ -6,7 +6,10 @@ from pathlib import Path
 from .bm25 import BM25, tokenize
 from .chunker import Chunk, load_chunks
 
-DEFAULT_SPECS = Path(__file__).resolve().parents[2] / "specs"
+# The wheel includes resources alongside the module; source checkouts
+# keep the original dataset location.
+_bundled_corpus = Path(__file__).resolve().parent / "_specs"
+DEFAULT_SPECS = _bundled_corpus if _bundled_corpus.is_dir() else Path(__file__).resolve().parents[2] / "specs"
 ABSTAIN_MSG = "로드된 OpenAPI 명세에서 근거를 찾지 못했습니다. API 문서 담당자에게 문의하세요."
 
 
