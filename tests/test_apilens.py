@@ -36,6 +36,7 @@ class TestApiLens(unittest.TestCase):
         self.assertEqual(a.citations[0].chunk_id, "orders.json:POST /orders/{orderId}/cancel")
         self.assertIn(a.citations[0].chunk_id, a.text)
 
+    # 근거가 없는 질문에 가짜 답이나 무관한 링크를 돌려주지 않는지, 검색이 성공하는 사례와 별도로 확인한다.
     def test_abstains_out_of_scope(self):
         self.assertTrue(self.lens.ask("점심 메뉴 추천해줘").abstained)
         self.assertTrue(self.lens.ask("GraphQL 쿼리를 지원하나요?").abstained)
