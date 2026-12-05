@@ -15,6 +15,7 @@ STOP = frozenset(
 )
 
 
+# 공백 기준 단어만 사용하면 한국어에 조사가 붙었을 때 같은 검색어가 다르게 보일 수 있다. 이 함수는 일부 접미 표현을 다듬고 인접한 두 글자 단위를 만들며, 형태소 전체를 분석하는 모델은 아니다.
 def _hangul_tokens(run: str) -> list[str]:
     if len(run) >= 3:
         run = _ENDING.sub("", run) or run
@@ -50,6 +51,7 @@ class BM25:
         d = self.df.get(term, 0)
         return math.log(1 + (self.n - d + 0.5) / (d + 0.5))
 
+    # 검색어가 문서에 여러 번 나오는 정도와 전체 문서에서 그 말이 얼마나 흔한지를 함께 반영한다. 문서 길이를 보정해 긴 문서가 단어 수만으로 유리하지 않도록 한다.
     def score(self, q_tokens: list[str], i: int) -> float:
         s, tf, dl = 0.0, self.tf[i], self.len[i]
         for t in set(q_tokens):

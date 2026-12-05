@@ -22,6 +22,7 @@ async function go(e) {
 </script>"""
 
 
+# 요청마다 명세 파일을 읽거나 검색 인덱스를 새로 만들 필요가 없다. 클로저가 이미 초기화된 ApiLens 인스턴스를 핸들러에서 공유하도록 한다.
 def make_handler(lens: ApiLens):
     class H(BaseHTTPRequestHandler):
         def do_GET(self):

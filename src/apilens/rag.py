@@ -41,6 +41,7 @@ class ApiLens:
     def from_dir(cls, path: str | Path = DEFAULT_SPECS, **kw) -> "ApiLens":
         return cls(load_chunks(path), **kw)
 
+    # BM25의 순위는 후보끼리의 상대적인 유사도이고, coverage는 질문의 고유 토큰 중 해당 후보가 얼마나 설명하는지 따로 잰다. 드문 단어의 일치는 IDF로 더 크게 반영한다.
     def _coverage(self, q_tokens: list[str], chunk_idx: int) -> float:
         """질의 용어 중 청크가 덮는 IDF 가중 비율. 명세에 없는 용어는 미충족으로 계산."""
         uniq = set(q_tokens)
@@ -48,6 +49,7 @@ class ApiLens:
         hit = sum(self.index.idf(t) for t in uniq if t in self.index.tf[chunk_idx])
         return hit / total if total else 0.0
 
+    # 검색 결과가 있다는 이유만으로 답하지 않는다. 최고 후보의 coverage가 기준 미만이면 기권하고, 통과했을 때만 인용 목록과 추출형 답변을 만든다.
     def ask(self, question: str) -> Answer:
         hits = self.index.search(question, self.top_k)
         if not hits:
@@ -59,6 +61,7 @@ class ApiLens:
         cites = [Citation(self.chunks[i].id, self.chunks[i].kind, round(s, 3)) for i, s in hits]
         return Answer(question, False, self._compose(q, hits[:2]), round(cov, 3), cites)
 
+    # 후보 청크에서 질의와 공통 단어가 많은 문장을 고르고, 골라낸 문장을 문서 순서로 다시 배열한다. 임의로 새 문장을 생성하지 않는 방식이다.
     def _compose(self, q: list[str], hits: list[tuple[int, float]]) -> str:
         qs, parts = set(q), []
         for i, _ in hits:

@@ -28,6 +28,7 @@ def _fields(spec: dict, name: str) -> str:
     return ", ".join(f"{k}{'(필수)' if k in req else ''}" for k in sch.get("properties", {}))
 
 
+# 하나의 HTTP 메서드·경로를 인용 가능한 단위로 만든다. 요청과 응답의 단서를 같은 청크에 두어 문서 전체 대신 해당 엔드포인트를 근거로 제시할 수 있다.
 def _endpoint(spec: dict, file: str, path: str, method: str, op: dict) -> Chunk:
     head = f"{method.upper()} {path}"
     lines = [op.get("summary", ""), op.get("description", "")]
@@ -55,6 +56,7 @@ def _schema(file: str, name: str, sch: dict) -> Chunk:
     return Chunk(f"{file}:schema {name}", "schema", f"schema {name}", "\n".join(lines))
 
 
+# OpenAPI의 paths, components.schemas, 프로젝트 전용 x-errors에서 각각 다른 종류의 청크를 만든다. 각 청크 ID는 파일명과 항목을 포함해 검색 후 근거를 다시 찾을 수 있다.
 def load_spec(path: str | Path) -> list[Chunk]:
     p = Path(path)
     spec = json.loads(p.read_text(encoding="utf-8"))

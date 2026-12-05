@@ -20,6 +20,7 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--port", type=int, default=8000)
     args = p.parse_args(argv)
     lens = ApiLens.from_dir()
+    # CLI 질의·평가·서버 실행 분기는 모두 동일한 명세 청크 검색기를 사용한다. 입력 인터페이스에 따라 별도의 검색 규칙을 두지 않는다.
     if args.cmd == "ask":
         r = lens.ask(args.question)
         print(r.text)
