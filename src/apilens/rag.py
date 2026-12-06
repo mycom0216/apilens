@@ -62,6 +62,8 @@ class ApiLens:
         return Answer(question, False, self._compose(q, hits[:2]), round(cov, 3), cites)
 
     # 후보 청크에서 질의와 공통 단어가 많은 문장을 고르고, 골라낸 문장을 문서 순서로 다시 배열한다. 임의로 새 문장을 생성하지 않는 방식이다.
+    # 검색된 청크가 적절한지는 앞 단계에서 판단하고, 여기서는 반환 문장을 조립합니다.
+    # 질문의 주제와 같은 문서라도 세부 조건을 담은 문장이 빠질 수 있으므로 문장과 인용 위치를 함께 읽으세요.
     def _compose(self, q: list[str], hits: list[tuple[int, float]]) -> str:
         qs, parts = set(q), []
         for i, _ in hits:
